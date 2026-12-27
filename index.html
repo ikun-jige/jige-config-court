@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鸡哥配置打架裁判所</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#14100c;color:#f5ead9;min-height:100vh}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 18px 40px}
+  header{display:flex;gap:14px;align-items:center}
+  header img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #f2b705}
+  h1{font-size:28px;margin:0;line-height:1.25}
+  .sub{color:#cbbfa8;margin:6px 0 0;font-size:15px}
+  .card{background:#221a12;border:1px solid #4a3820;border-radius:18px;padding:20px;margin-top:20px}
+  .step{color:#f2b705;font-weight:700;font-size:14px;letter-spacing:.08em}
+  h2{font-size:21px;margin:8px 0 16px;line-height:1.4}
+  .opt{display:block;width:100%;text-align:left;background:#2e2114;color:#f5ead9;border:1px solid #6b4e24;border-radius:14px;padding:16px;font-size:17px;margin:10px 0;cursor:pointer}
+  .opt:active,.opt:hover{background:#3d2c17;border-color:#f2b705}
+  .verdict{font-size:26px;font-weight:800;color:#f2b705;line-height:1.35;margin:6px 0}
+  .judge{font-size:17px;line-height:1.7}
+  ol{line-height:1.9;font-size:16px;padding-left:22px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{background:#f2b705;color:#1c1408;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:transparent;color:#f2b705;border:1px solid #f2b705}
+  footer{margin-top:22px;color:#cbbfa8;font-size:14px;line-height:1.8}
+  a{color:#f2b705}
+  .hidden{display:none}
+  #copyTip{color:#9fd08a;font-size:14px;margin-top:10px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.jpg" alt="鸡哥">
+    <div>
+      <h1>鸡哥配置打架裁判所</h1>
+      <p class="sub">改了没生效？先别砸键盘。答三问，本鸡判哪份配置在撒谎。</p>
+    </div>
+  </header>
+
+  <section class="card" id="quiz">
+    <div class="step" id="stepLabel">第 1 / 3 问</div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </section>
+
+  <section class="card hidden" id="result">
+    <div class="step">裁决书</div>
+    <div class="verdict" id="verdict"></div>
+    <p class="judge" id="judge"></p>
+    <h2>先查这三步，别乱改</h2>
+    <ol id="checks"></ol>
+    <div class="row">
+      <button class="btn" id="copyBtn">复制裁决书</button>
+      <button class="btn ghost" id="againBtn">再审一案</button>
+    </div>
+    <div id="copyTip"></div>
+  </section>
+
+  <footer>
+    纯本地判断，不上传、不收集，你的配置不用交出来。<br>
+    鸡哥出品 · <a href="https://x.com/CyberJige">@CyberJige</a>
+  </footer>
+</div>
+<script>
+var QUESTIONS=[
+ {q:"现在最像哪种翻车？",opts:[
+   {t:"改了配置，程序装没看见",s:{shadow:2,cache:1}},
+   {t:"本地好好的，线上一上线就变样",s:{env:2,shadow:1}},
+   {t:"重启一次一个样，像抽盲盒",s:{cache:2,env:1}}]},
+ {q:"你刚改的是哪一份？",opts:[
+   {t:"项目目录里的配置文件",s:{shadow:1,env:1}},
+   {t:"环境变量 / 后台面板里的设置",s:{env:2}},
+   {t:"照着文档或示例抄的那份",s:{doc:3}}]},
+ {q:"程序启动时，日志说了啥？",opts:[
+   {t:"压根没打印配置从哪读的",s:{shadow:2}},
+   {t:"打印了，但路径看着很陌生",s:{shadow:3}},
+   {t:"根本没日志，全靠猜",s:{cache:1,doc:1}}]}
+];
+var VERDICTS={
+ shadow:{name:"真凶：另一份影子配置",
+   judge:"你改的是真爱，程序读的是替身。配置文件最坑的不是写错，是写对了没人知道哪份是真的。",
+   checks:["让程序启动时打印实际读取的配置绝对路径","全盘搜同名配置文件，数清楚一共几份","只留一份当唯一真相，其余改名或删掉，别供着"]},
+ env:{name:"真凶：环境变量在背后盖章",
+   judge:"文件里写得再漂亮，环境变量一句话就给你覆盖了。本地和线上打架，八成是它在拉偏架。",
+   checks:["对比本地与线上的环境变量名单，只看名字先别看值","查部署面板和启动脚本里有没有同名变量","把覆盖顺序写进 README，下次别再靠考古"]},
+ cache:{name:"真凶：旧进程还没下班",
+   judge:"你以为重启了，其实旧进程还坐在工位上喝茶。新配置在门外敲门，它装听不见。",
+   checks:["确认旧进程真的退出了，别只看端口还活着","清掉构建缓存和旧产物，再干净启动一次","启动日志里打印进程号和启动时间，对不上就是没换人"]},
+ doc:{name:"真凶：文档早就过期了",
+   judge:"照着老黄历改配置，改得越认真，离真相越远。文档没更新，比没文档还坑。",
+   checks:["拿程序自带的默认配置或 --help 跟文档逐项对","查文档最后更新时间和你用的版本对不对得上","对不上的地方以程序实际行为为准，并顺手把文档改了"]}
+};
+var step=0,scores={shadow:0,env:0,cache:0,doc:0},answers=[];
+function render(){
+  document.getElementById("stepLabel").textContent="第 "+(step+1)+" / 3 问";
+  document.getElementById("question").textContent=QUESTIONS[step].q;
+  var box=document.getElementById("options");box.innerHTML="";
+  QUESTIONS[step].opts.forEach(function(o){
+    var b=document.createElement("button");b.className="opt";b.textContent=o.t;
+    b.onclick=function(){
+      answers.push(o.t);
+      for(var k in o.s)scores[k]+=o.s[k];
+      step++;
+      if(step<QUESTIONS.length)render();else showResult();
+    };
+    box.appendChild(b);
+  });
+}
+function winner(){
+  var order=["shadow","env","cache","doc"],best=order[0];
+  order.forEach(function(k){if(scores[k]>scores[best])best=k;});
+  return best;
+}
+function showResult(){
+  var v=VERDICTS[winner()];
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("verdict").textContent=v.name;
+  document.getElementById("judge").textContent=v.judge;
+  var ol=document.getElementById("checks");ol.innerHTML="";
+  v.checks.forEach(function(c){var li=document.createElement("li");li.textContent=c;ol.appendChild(li);});
+}
+document.getElementById("againBtn").onclick=function(){
+  step=0;scores={shadow:0,env:0,cache:0,doc:0};answers=[];
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("copyTip").textContent="";
+  render();
+};
+document.getElementById("copyBtn").onclick=function(){
+  var v=VERDICTS[winner()];
+  var text="鸡哥配置打架裁判所裁决："+v.name+"\n"+v.judge+"\n先查："+v.checks.join("；")+"\nhttps://ikun-jige.github.io/jige-config-court/";
+  var tip=document.getElementById("copyTip");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){tip.textContent="已复制，拿去贴给那个还在改错文件的人。";},
+      function(){tip.textContent="复制失败，长按裁决书手动选吧。";});
+  }else{tip.textContent="这个浏览器不给复制，长按裁决书手动选吧。";}
+};
+render();
+</script>
+</body>
+</html>
